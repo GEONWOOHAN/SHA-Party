@@ -1,0 +1,148 @@
+/* Only the letters of the headlines and shouts of this game: another word needs a new font file. */
+@font-face{font-family:GothicA1;src:url(assets/gothica1.woff2);font-weight:900;font-display:swap}
+[data-game=fortress]{--face:GothicA1;--size:8.6rem;--top:4rem;--gap:.005em}
+main[data-mode=result] h1{font-weight:900}
+.location{background:#1c6fd0}
+[data-mode=play]:before,main:not([data-mode=play]) :is(#hud,#call,.me,.ball),
+main:not([data-mode=intro],[data-mode=waiting]) .demo{display:none}
+@media not ((max-width:860px) or (max-aspect-ratio:6/5)){
+  main:is([data-mode=intro],[data-mode=waiting]) h1{font-size:11.1rem;top:2.6rem}
+  [data-mode=play] h1{top:2.9rem;left:4.2rem;font-size:5.8rem;line-height:7.2rem}
+  #timer{left:63.1rem;top:3.1rem}
+}
+
+/* One em is 10px of the 1440 x 810 design: the whole field scales together. */
+.world{position:absolute;inset:0;z-index:-2;isolation:isolate;overflow:hidden;font-size:1rem;pointer-events:none}
+:where(.world) :is(i,b,span,div){position:absolute}
+:where(.world) i{background:center/100% 100% no-repeat}
+.field{left:0;top:0;width:144em;height:81em;background-image:url(assets/hill-field.webp)}
+
+/* left, top: where the wheels touch the ground. hill.js moves the tanks during the match. */
+.tank{left:19em;top:51.1em;width:27em;aspect-ratio:9/10;translate:-50% -100%;transition:left .25s linear,top .25s linear,width .25s linear}
+.tank[data-side=B]{left:125em}
+main[data-winner] .tank{left:25em;top:57.7em;width:30.2em}
+main[data-winner] .tank[data-side=B]{left:119em}
+.tank:before{content:'';position:absolute;left:8%;bottom:-.6%;width:84%;height:7.5%;border-radius:50%;background:#14320f59}
+/* The tank, its driver and its gunner. A crew sheet has four pictures in a row: ready, startled, cheering, sad.
+   Its rows are the four characters as drivers, then as gunners. hill.js sets who sits here. */
+.body{inset:0;background:url(assets/hill-tank-red.webp),url(assets/hill-crew-a.webp),url(assets/hill-crew-a.webp);background-size:100% 100%,400% 800%,400% 800%;background-position-x:var(--pose,0%);background-position-y:0%,calc(var(--driver,0)*100%/7),calc((4 + var(--gunner,1))*100%/7);transform-origin:50% 95%}
+[data-side=B] .body{--driver:2;--gunner:3;background-image:url(assets/hill-tank-blue.webp),url(assets/hill-crew-b.webp),url(assets/hill-crew-b.webp)}
+.flipped .body{scale:-1 1}
+.splash{left:50%;top:60.5%;width:62.5%;aspect-ratio:500/444;translate:-50% -50%;opacity:0;background-image:url(assets/hill-splash-1.webp)}
+.splash+.splash{width:92%;background-image:url(assets/hill-splash-2.webp)}
+.me{display:none;place-items:center;left:var(--mx);bottom:var(--my);width:2.71em;height:1.76em;translate:-50%;border-radius:1em;outline:.18em solid var(--ink);background:var(--yellow);color:var(--ink);font-size:1.7em;z-index:1}
+[data-mode=play] .ours .me{display:grid}
+/* --head: how far my character's head is from the top, in the 400 px of the picture. */
+[data-side]{--my:calc(102.4% - var(--head,17)*.25%)}
+[data-side=A]{--mx:51%}
+[data-side=B]{--mx:47%}
+[data-role=gunner] [data-side=A]{--mx:29%}
+[data-role=gunner] [data-side=B]{--mx:77%}
+/* On the far lane the marker would slip under the health panel. */
+[data-role=driver] [data-side=A][data-lane="0"]{--mx:78%;--my:86%}
+[data-role=driver] [data-side=B][data-lane="0"]{--mx:20%;--my:80%}
+.flipped .me{left:calc(100% - var(--mx))}
+.shout{left:50%;bottom:calc(100% + .1em);translate:-50%;white-space:nowrap;font:900 3.6em/1.3 GothicA1,Noto,sans-serif;color:var(--yellow);paint-order:stroke fill;-webkit-text-stroke:.2em var(--ink);opacity:0}
+[data-lane="0"] .shout{left:125%;bottom:78%}
+[data-side=B][data-lane="0"] .shout{left:-25%}
+.hit{--pose:33.333%}
+.hit .body{animation:shake .5s,calm .55s step-end forwards}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(5%) rotate(3deg)}50%{transform:translateX(-4%) rotate(-3deg)}75%{transform:translateX(2%)}}
+@keyframes calm{to{background-position-x:0%}}
+.hit .splash{animation:burst .3s ease-out}
+.hit .splash+.splash{animation:burst .4s .2s ease-out}
+@keyframes burst{0%{opacity:1;transform:scale(.4)}60%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.hit .shout{animation:pop .9s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.15)}35%,80%{opacity:1;transform:none}100%{opacity:0}}
+.ball{left:-2.62em;top:-2.62em;width:5.24em;height:5.24em;background-image:url(assets/hill-ball-a.webp);transform-origin:50%}
+.ball[data-side=B]{background-image:url(assets/hill-ball-b.webp)}
+.ball[hidden]{display:none}
+#call{left:0;right:0;top:calc(30em/9.2);z-index:9;text-align:center;font:900 9.2em/1.25 GothicA1,Noto,sans-serif;color:white;paint-order:stroke fill;-webkit-text-stroke:.152em var(--ink);opacity:0}
+#call.on{animation:announce 1.5s ease-out}
+@keyframes announce{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1.08)}22%,78%{opacity:1;transform:none}100%{opacity:0}}
+
+/* Before the match the two tanks keep throwing one balloon at each other. */
+.demo{top:35.7em;left:26.7em;width:6.4em;height:6.4em;background-image:url(assets/hill-ball-a.webp);animation:there 4s linear infinite}
+.demo[data-side=B]{left:110.9em;background-image:url(assets/hill-ball-b.webp);animation-name:back}
+@keyframes there{0%,9%{transform:none;opacity:1}31%{transform:translateX(82em);opacity:1}31.1%,100%{opacity:0;transform:translateX(82em)}}
+@keyframes back{0%,49.9%{opacity:0;transform:none}50%,59%{opacity:1;transform:none}81%{transform:translateX(-82em);opacity:1}81.1%,100%{opacity:0;transform:translateX(-82em)}}
+main:is([data-mode=intro],[data-mode=waiting]) .tank{--late:0s}
+main:is([data-mode=intro],[data-mode=waiting]) .tank[data-side=A]{--late:2s}
+main:is([data-mode=intro],[data-mode=waiting]) .body{animation:startle 4s var(--late) step-end infinite}
+@keyframes startle{0%{background-position-x:0%}31%{background-position-x:33.333%}48%{background-position-x:0%}}
+main:is([data-mode=intro],[data-mode=waiting]) .splash{animation:soak 4s var(--late) infinite}
+main:is([data-mode=intro],[data-mode=waiting]) .splash+.splash{animation-delay:calc(var(--late) + .2s)}
+@keyframes soak{0%,30.9%{opacity:0;transform:scale(.4)}31%{opacity:1;transform:scale(.4)}37%{opacity:1}42%,100%{opacity:0;transform:scale(1.15)}}
+
+#hud{position:absolute;inset:0;z-index:-1}
+#hud>*{position:absolute}
+.crew{left:4rem;top:12rem;width:35rem;height:7.7rem;display:flex;align-items:center;padding:0 1.75rem;border-radius:3.9rem;outline:.4rem solid white;outline-offset:-.4rem;background:var(--ink);color:white;box-shadow:0 .5rem 1.2rem #10254b2e}
+.crew[data-side=B]{left:105rem}
+.crew.mine{outline:.5rem solid var(--yellow);outline-offset:-.5rem;background:var(--ink);color:white}
+.crew .face{width:5.3rem}
+.crew .face+.face{margin-left:-.8rem}
+.crew div{flex:1;margin-left:1.5rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4rem 0}
+.crew b{font-size:2rem;line-height:2.6rem}
+.hp{font-size:1.8rem;line-height:2.2rem;color:var(--yellow);font-variant-numeric:tabular-nums}
+.pips{grid-column:1/-1;display:flex;gap:.3rem}
+.pips i{flex:1;height:1.4rem;border-radius:.5rem;background:#46617e}
+.pips .on{background:#ff657a}
+[data-side=B] .pips .on{background:#52acff}
+.crew.mine:before{left:37rem;bottom:calc(100% + .2rem)} /* beside the title */
+.crew.mine:after{left:33rem;bottom:calc(100% + 1.46rem)}
+.crew[data-side=B].mine:before{left:1.6rem}
+.crew[data-side=B].mine:after{left:-2.4rem}
+
+#pad{left:5.6rem;top:66rem;display:grid;grid-template:5.8rem 5.8rem/repeat(3,6.8rem);gap:.8rem;touch-action:none;user-select:none}
+#pad button{padding:0;border-radius:1.4rem;outline:.3rem solid var(--ink);outline-offset:-.3rem;background:#e6f3ff;color:var(--ink);box-shadow:0 .4rem #acc4de;font:900 3.4rem/1 Noto,sans-serif;touch-action:none;-webkit-touch-callout:none}
+#pad button:first-child{grid-column:2}
+#pad button:nth-child(2){grid-area:2/1}
+#pad button:nth-child(3){grid-area:2/2}
+#pad button:nth-child(4){grid-area:2/3}
+#pad :focus-visible{outline:.4rem solid #ffc623}
+#fire,#mate{left:108.4rem;width:30rem;overflow:hidden;isolation:isolate;outline:.5rem solid white;outline-offset:-.5rem;border-radius:4.4rem;box-shadow:0 .6rem #12214073}
+#fire{top:68.8rem;height:8.8rem;background:#46617e;font-size:3.1rem;touch-action:manipulation}
+#fire.ready{background:var(--red)}
+.load{position:absolute;z-index:-1;left:0;top:0;bottom:0;width:var(--load);background:#ffa940}
+.ready .load,[data-role=gunner] #mate .load{display:none}
+#mate{top:70.8rem;height:6.8rem;display:flex;align-items:center;gap:1rem;padding:0 1.6rem 0 1.2rem;background:var(--ink);color:white;font-size:2.1rem;line-height:1.2;word-break:keep-all;outline-width:.4rem;outline-offset:-.4rem}
+#mate .face{width:5.3rem}
+[data-role=gunner] #mate{left:5.6rem}
+[data-role=gunner] #pad,[data-role=driver] #fire{display:none}
+
+#verdict :is(.who,[data-side]) .face{width:7.3rem;outline-width:.51rem;outline-offset:-.51rem}
+#verdict .who[data-side].mine:before{left:50%;bottom:calc(100% + 1.4rem)}
+#verdict .who[data-side].mine:after{left:calc(50% - 4rem);bottom:calc(100% + 2.66rem)}
+#outcome{overflow-wrap:anywhere}
+#detail{white-space:pre-wrap}
+[data-winner=draw] .body{animation:cheer .76s ease-in-out infinite}
+[data-winner=A] [data-side=A],[data-winner=B] [data-side=B]{--pose:66.667%}
+[data-winner=A] [data-side=A] .body,[data-winner=B] [data-side=B] .body{animation:cheer .76s ease-in-out infinite}
+[data-winner=A] [data-side=B],[data-winner=B] [data-side=A]{--pose:100%}
+@keyframes cheer{0%,8%,100%{transform:scale(1.02,.98)}50%{transform:translateY(-5%)}}
+
+@media (max-width:860px),(max-aspect-ratio:6/5){
+  /* The edges of the picture melt into this sky and grass. */
+  main{background:linear-gradient(#4aa5f5,#a9d9fb 30%,#5f9a35 62%,#4b8428)}
+  main:is([data-mode=intro],[data-mode=waiting]) h1{margin-bottom:0}
+  .world{position:relative;inset:auto;order:1;flex:none;width:100vw;height:81em;font-size:.6944vw;mask:linear-gradient(transparent,#000 6em 74em,transparent)}
+  .ticket,#verdict{order:2}
+  .ticket h2{word-break:keep-all}
+  .me,.shout{scale:1.8;transform-origin:50% 100%}
+  [data-mode=play] .world{order:2}
+  main[data-mode=result] h1{font-size:min(14vw,7rem)}
+  /* The panels stand above the field and the controls below it. */
+  #hud{display:contents}
+  main[data-game] #hud>*{position:relative;inset:auto}
+  .crew{order:1;width:min(100%,46rem);height:5.2rem;padding:0 1.2rem;margin-top:.8rem}
+  .crew .face{width:3.6rem}
+  .crew b,.hp{font-size:1.5rem;line-height:1.3}
+  .pips i{height:.9rem}
+  .crew.mine:before,.crew[data-side=B].mine:before{left:auto;right:1.6rem;bottom:calc(100% - .5rem);transform:none}
+  #pad,#fire,#mate{order:3}
+  #fire,#mate{width:min(100%,34rem);font-size:2.2rem}
+  #fire{height:8rem}
+  #mate{height:5.2rem;font-size:1.8rem}
+  #mate .face{width:3.8rem}
+}
+@media (prefers-reduced-motion:reduce){.world *,.world :before{animation:none!important;transition:none!important}.hit .shout{opacity:1}}

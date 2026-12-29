@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PASSWORD BASEBALL · SHA PARTY</title>
+  <link rel="stylesheet" href="/quiz/quiz.css">
+  <link rel="stylesheet" href="/quiz/raid.css">
+  <link rel="stylesheet" href="/quiz/park.css">
+  <script defer src="/quiz/park.js"></script>
+  <script defer src="/quiz/quiz.js"></script>
+</head>
+<body>
+<main data-game="baseball" data-mode="loading">
+  <a class="logo" href="/" aria-label="SHA PARTY"><span><i>S</i><i>H</i><i>A</i></span>PARTY</a>
+  <h1>PASSWORD BASEBALL</h1>
+  <section class="ticket">
+    <span class="location">노을 야구장</span>
+    <span class="mode">1 대 3 <em>5분</em></span>
+    <div class="instructions">
+      <h2 id="headline">네 자리를 맞히면 홈런!</h2>
+      <p>세 타자가 돌아가며 16진수 네 자리를 맞혀요.<br>S는 자리까지 맞은 글자, B는 자리만 다른 글자예요.<br>투수는 이전 판정에 맞는 번호로만 바꿀 수 있어요.</p>
+    </div>
+    <form id="login" method="post" action="/api/login">
+      <label for="token">CTFd 토큰 <small>설정에서 발급한 토큰으로 입장해요</small></label>
+      <div class="entry">
+        <input id="token" type="password" required autocomplete="off" placeholder="••••••••••••">
+        <button>입장하기</button>
+      </div>
+    </form>
+    <div class="waiting">
+      <h2 id="countdown"></h2>
+      <p id="scheduled"></p>
+      <p id="lineup">경기가 시작되면 자동으로 입장해요.</p>
+    </div>
+  </section>
+  <ol id="sides">
+    <li data-side="defender"><span class="face seat-0" data-seat="0"></span><b id="keeper"></b>투수</li>
+    <li class="vs">VS</li>
+    <li data-side="attacker" id="challengers"><span class="face seat-1" data-seat="1"></span><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span>타자 3명</li>
+  </ol>
+  <span id="timer">05:00</span>
+  <form id="raid" inert>
+    <div class="world">
+      <i class="field"></i><i class="cloud"></i><i class="cloud"></i>
+      <i class="lamp"></i><i class="lamp"></i>
+      <i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i><i class="spark"></i>
+      <i class="mound"></i>
+      <div class="pitcher seat-0" data-seat="0"><i></i></div>
+      <span id="thinking">번호 고르는 중…</span>
+      <div class="kid seat-3" data-seat="3" data-spot="far"><div class="stand"><i></i><i class="bat"></i><i class="fist"></i></div><div class="swing"><i></i><i class="bat"></i><i class="fist"></i></div><b>나</b></div>
+      <div class="kid seat-2" data-seat="2" data-spot="near"><div class="stand"><i></i><i class="bat"></i><i class="fist"></i></div><div class="swing"><i></i><i class="bat"></i><i class="fist"></i></div><b>나</b></div>
+      <div class="kid seat-1" data-seat="1" data-spot="plate"><div class="stand"><i></i><i class="bat"></i><i class="fist"></i></div><div class="swing"><i></i><i class="bat"></i><i class="fist"></i></div><b>나</b></div>
+    </div>
+    <section id="score">
+      <header><b id="upNow"></b><span id="turnTime"></span></header>
+      <table>
+        <thead><tr><th>타자</th><th>추측</th><th>S</th><th>B</th></tr></thead>
+        <tbody id="guesses"></tbody>
+      </table>
+      <div class="call">
+        <h3>이번 판정</h3>
+        <p id="strikes" class="lamps">S<i></i><i></i><i></i><i></i></p>
+        <p id="balls" class="lamps">B<i></i><i></i><i></i><i></i></p>
+        <ol id="order"></ol>
+        <p id="count"></p>
+      </div>
+    </section>
+    <p id="secret" aria-label="비밀번호"><b>?</b><b>?</b><b>?</b><b>?</b></p>
+    <div class="world front">
+      <i class="burst"></i><i class="burst"></i><i class="puff"></i><i class="ball"></i>
+      <span class="shout">딱!</span><span class="shout">아웃!</span><span class="shout">홈런!</span>
+    </div>
+    <section id="desk">
+      <h2 id="question"></h2>
+      <p id="note" role="status"></p>
+      <div class="slots">
+        <b></b><b></b><b></b><b></b>
+        <input id="guess" maxlength="4" aria-label="16진수 네 자리" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send">
+      </div>
+      <button id="submit"></button>
+    </section>
+  </form>
+  <a class="ribbon" href="/">PASSWORD BASEBALL</a>
+  <section id="verdict">
+    <span class="who" data-side="defender"><span class="face seat-0" data-seat="0"></span></span>
+    <div><h2 id="outcome"></h2><p id="detail"></p></div>
+    <span class="who" data-side="attacker"><span class="face seat-1" data-seat="1"></span><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span></span>
+  </section>
+  <p id="feedback" role="status"></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FORTRESS · SHA PARTY</title>
+  <link rel="stylesheet" href="/quiz/quiz.css">
+  <link rel="stylesheet" href="/quiz/raid.css">
+  <link rel="stylesheet" href="/quiz/hill.css">
+  <script defer src="/quiz/hill.js"></script>
+  <script defer src="/quiz/quiz.js"></script>
+</head>
+<body>
+<main data-game="fortress" data-mode="loading">
+  <div class="world">
+    <i class="field"></i>
+    <div class="tank" data-side="A"><i class="body"></i><b class="me">나</b><i class="splash"></i><i class="splash"></i><span class="shout"></span></div>
+    <div class="tank" data-side="B"><i class="body"></i><b class="me">나</b><i class="splash"></i><i class="splash"></i><span class="shout"></span></div>
+    <i class="demo" data-side="A"></i><i class="demo" data-side="B"></i>
+    <span id="call"></span>
+  </div>
+  <a class="logo" href="/" aria-label="SHA PARTY"><span><i>S</i><i>H</i><i>A</i></span>PARTY</a>
+  <h1>FORTRESS</h1>
+  <section class="ticket">
+    <span class="location">물풍선 언덕</span>
+    <span class="mode">2 대 2 <em>5분</em></span>
+    <div class="instructions">
+      <h2 id="headline">물풍선을 피하고 상대 탱크를 맞혀요!</h2>
+      <p>한 팀은 방향키로 움직이고, 한 팀은 스페이스로 쏴요.<br>상대 체력을 먼저 0으로 만들면 이겨요.</p>
+    </div>
+    <form id="login" method="post" action="/api/login">
+      <label for="token">CTFd 토큰 <small>설정에서 발급한 토큰으로 입장해요</small></label>
+      <div class="entry">
+        <input id="token" type="password" required autocomplete="off" placeholder="••••••••••••">
+        <button>입장하기</button>
+      </div>
+    </form>
+    <div class="waiting">
+      <h2 id="countdown"></h2>
+      <p id="scheduled"></p>
+      <p id="lineup"></p>
+    </div>
+  </section>
+  <span id="timer">05:00</span>
+  <form id="hud" inert>
+    <section class="crew" data-side="A"><span class="face seat-0" data-seat="0"></span><span class="face seat-1" data-seat="1"></span><div><b>A조</b><span class="hp"></span><p class="pips"></p></div></section>
+    <section class="crew" data-side="B"><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span><div><b>B조</b><span class="hp"></span><p class="pips"></p></div></section>
+    <div id="pad">
+      <button type="button" data-move="up" aria-label="위로">↑</button>
+      <button type="button" data-move="left" aria-label="왼쪽으로">←</button>
+      <button type="button" data-move="down" aria-label="아래로">↓</button>
+      <button type="button" data-move="right" aria-label="오른쪽으로">→</button>
+    </div>
+    <button type="button" id="fire"><i class="load"></i><span>스페이스바 발사!</span></button>
+    <p id="mate"><i class="load"></i><span class="face"></span><b></b></p>
+  </form>
+  <a class="ribbon" href="/">FORTRESS</a>
+  <section id="verdict">
+    <span class="who" data-side="A"><span class="face seat-0" data-seat="0"></span><span class="face seat-1" data-seat="1"></span></span>
+    <div><h2 id="outcome"></h2><p id="detail"></p></div>
+    <span class="who" data-side="B"><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span></span>
+  </section>
+  <p id="feedback" role="status"></p>
+</main>
+</body>
+</html>
