@@ -1,0 +1,175 @@
+/* Only the letters of the three result headlines ('A조 승리!', 'B조 승리!', '무승부!'): another headline needs a new font file. */
+@font-face{font-family:Gamja;src:url(assets/gamjaflower.woff2);font-display:swap}
+[data-game=eval]{--face:Gamja;--size:10.5rem;--top:3.6rem;--gap:0}
+.location{background:#1472ce}
+[data-mode=play]:before{display:none}
+#feedback{pointer-events:none}
+@media not ((max-width:860px) or (max-aspect-ratio:6/5)){
+  .location{width:14.8rem}
+  .mode{width:34.5rem}
+  [data-mode=play] h1{left:4.4rem;top:2.9rem;font-size:5.8rem;-webkit-text-stroke-width:1rem}
+  #timer{left:63.1rem;top:3.1rem}
+}
+
+/* One em is 10px of the 1440 × 810 design: the whole playground scales together. */
+#raid{position:absolute;inset:0;z-index:-2}
+.world{position:absolute;left:0;top:0;width:144em;height:81em;font-size:1rem;overflow:hidden;background:url(assets/seesaw-park.webp) 0 0/100% auto no-repeat}
+:where(.world) :is(i,b,p,div,span,strong){position:absolute}
+
+/* --tilt turns the plank around the red foot. The balloons turn back by the same angle, so they stay upright. */
+@property --tilt{syntax:'<angle>';inherits:true;initial-value:0deg}
+.plank{left:70.8em;top:37.2em;rotate:var(--tilt);transition:--tilt .8s cubic-bezier(.3,1.5,.5,1)}
+.plank>i{left:-61.8em;top:-14.2em;width:126em;height:22em;rotate:4.1deg;transform-origin:61.8em 14.2em;background:url(assets/seesaw-plank.webp) 0 0/100% 100%}
+.foot{left:59.5em;top:35.6em;width:23em;height:18.4em;background:url(assets/seesaw-base.webp) 0 0/100% 100%}
+main:is([data-mode=loading],[data-mode=intro],[data-mode=waiting]) .plank{animation:rock 1.5s ease-in-out infinite alternate}
+@keyframes rock{from{--tilt:-2deg}to{--tilt:2deg}}
+
+/* A .kid is the point its feet stand on: i is the shadow, b the character. A pose is a column of the sheet, a team a row.
+   data-seat is the place of a team in this match, .seat-N its own character. Only the first one has a picture for cheer. */
+.kid.seat-0{--row:0;--cheer:3}
+.kid.seat-1{--row:1}
+.kid.seat-2{--row:2}
+.kid.seat-3{--row:3}
+.kid[data-seat="0"]{left:-53.2em;top:-4.1em}
+.kid[data-seat="1"]{left:-26.2em;top:-2.3em}
+.kid[data-seat="2"]{left:55em;top:-4.1em}
+.kid[data-seat="3"]{left:26.4em;top:-2.3em}
+.kid i{left:-4.6em;top:-.95em;width:9.2em;height:1.5em;background:radial-gradient(closest-side,#5a32066b,#5a320638 55%,#5a320600)}
+.kid b{left:-8em;bottom:0;width:16em;height:19.5em;transform-origin:50% 100%;background:url(assets/seesaw-kids.webp) calc(var(--pose,0)*-16em) calc(var(--row)*-19.5em)/64em 78em;animation:bob .5s ease-in-out infinite alternate}
+.kid:is([data-seat="1"],[data-seat="2"]) :is(i,b){animation-direction:alternate-reverse}
+@keyframes bob{to{scale:1.028 .972}}
+[data-mood=cheer] .kid{--pose:var(--cheer,0)}
+[data-mood=cheer] .kid b{animation-name:hop;animation-duration:.42s;animation-timing-function:ease-out}
+[data-mood=cheer] .kid i{animation:hop-shade .42s ease-out infinite alternate}
+@keyframes hop{from{translate:0 -.3em;scale:1.06 .94}to{translate:0 -3.4em;scale:.98 1.02}}
+@keyframes hop-shade{to{scale:.6;opacity:.6}}
+[data-mood=oops] .kid{--pose:1}
+[data-mood=oops] .kid b{animation:startle .36s ease-out}
+@keyframes startle{40%{translate:0 -1.4em;scale:.97 1.03}}
+[data-mood=sit] .kid{--pose:2}
+
+/* A life is a balloon: --x, --y is where it floats above the handle. :before is its string. */
+.bunch{left:-40.25em;top:-10.4em;rotate:calc(var(--tilt)*-1);animation:sway 1s ease-in-out infinite alternate}
+[data-team=B] .bunch{left:42.16em;top:-10.5em}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.bunch :is(i,i:before,i:after){transition:translate .4s,rotate .4s,height .4s}
+.bunch i:before,.bunch i:after{content:'';position:absolute}
+.bunch i:before{left:-.09em;bottom:0;width:.18em;height:calc(hypot(var(--x)*.94,var(--y) + 3.5)*1em);transform-origin:50% 100%;rotate:atan2(var(--x)*.94,-1*(var(--y) + 3.5));background:#fffffff2}
+.bunch i:after{left:-2.89em;top:-3.69em;width:5.78em;height:7.38em;translate:calc(var(--x)*1em) calc(var(--y)*1em);rotate:calc(var(--x)*2.8deg);background:url(assets/seesaw-balloons.webp) 0 0/200% 100%}
+[data-team=B] .bunch i:after{background-position-x:100%}
+
+/* The burr is the seven seconds. :before is its vine. */
+.burr{--tone:#ff657a;--away:-1;left:30.6em;top:0}
+.burr[data-team=B]{--tone:#52beff;--away:1;left:113em}
+.burr:not([data-act]),.burr[data-act=away]{display:none}
+.burr[data-act=hang]{animation:lower .4s cubic-bezier(.3,1.4,.6,1)}
+@keyframes lower{from{translate:0 -14em}}
+.burr div{translate:0 3.4em;transform-origin:0 -30em;animation:hang 7s calc(var(--gone)*-1) linear both,swing 1.1s ease-in-out infinite alternate}
+@keyframes hang{0%{translate:0 3.4em}92.86%{translate:0 8.6em;animation-timing-function:ease-in}100%{translate:0 15.8em}}
+@keyframes swing{from{transform:rotate(-1deg)}to{transform:rotate(1deg)}}
+.burr div:before{content:'';position:absolute;left:-.2em;bottom:3.6em;width:.4em;height:40em;border-radius:.2em;background:#74812f}
+.burr i{left:-3.84em;top:-4.6em;width:7.56em;height:8.42em;background:url(assets/seesaw-burr.webp) 0 0/100% 100%}
+.burr b{left:0;top:0;translate:-50% -50%;font:2.4em/1 Titan;color:white;text-shadow:0 .08em #0004}
+.burr :is(span,strong){left:0;opacity:0;translate:-50% -50%;white-space:nowrap}
+.burr span{top:calc(10.4em/3.6);font-size:3.6em;line-height:1;color:white;paint-order:stroke fill;-webkit-text-stroke:.36em var(--ink)}
+.burr strong{--star:polygon(50% 0,59.1% 16.2%,75% 6.7%,74.7% 25.3%,93.3% 25%,83.8% 40.9%,100% 50%,83.8% 59.1%,93.3% 75%,74.7% 74.7%,75% 93.3%,59.1% 83.8%,50% 100%,40.9% 83.8%,25% 93.3%,25.3% 74.7%,6.7% 75%,16.2% 59.1%,0 50%,16.2% 40.9%,6.7% 25%,25.3% 25.3%,25% 6.7%,40.9% 16.2%);top:calc(17em/4.4);display:grid;place-items:center;width:calc(17em/4.4);height:calc(17em/4.4);font-size:4.4em;line-height:1;font-weight:900}
+.burr strong:before,.burr strong:after{content:'';position:absolute;z-index:-1;inset:0;background:var(--tone);clip-path:var(--star)}
+.burr strong:after{inset:.2em;background:#fff8df}
+[data-act=hit] div{animation-play-state:paused}
+[data-act=hit] div:before{animation:reel .3s ease-in both}
+@keyframes reel{to{translate:0 -30em}}
+[data-act=hit] i{animation:fly .55s ease-out both}
+@keyframes fly{to{translate:calc(var(--away)*24em) -15em;rotate:calc(var(--away)*220deg);opacity:0}}
+[data-act=hit] b,[data-act=miss] div{display:none}
+[data-act=hit] span,[data-act=miss] strong{opacity:1;animation:burst .6s ease-out both}
+[data-act=miss] strong{animation-duration:.9s}
+@keyframes burst{0%{opacity:0;scale:.4}18%{opacity:1;scale:1.12}32%,80%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+
+#shout{left:50%;top:43.2%;translate:-50% -50%;opacity:0;font-size:9.2em;line-height:1.2;color:white;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:.3em var(--ink)}
+main:not([data-mode=play]) :is(#lives,#ground,.burr){display:none}
+
+/* The two teams and their lives. */
+#lives{position:absolute;left:4rem;top:47.6rem;width:136rem;justify-content:space-between}
+#lives li{width:35rem;height:7.7rem;gap:0;padding:0 1.9rem 0 1.7rem;border-radius:4rem;outline-width:.4rem}
+#lives .face+.face{margin-left:-.8rem}
+#lives div{flex:1;margin-left:1.6rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem .3rem}
+#lives b{grid-column:1/3;font-size:1.9rem;line-height:2.6rem}
+#lives em{grid-column:3/-1;text-align:right;font-style:normal;font-size:1.75rem;line-height:2.6rem;color:var(--yellow);white-space:nowrap}
+#lives i{height:1.4rem;border-radius:.5rem;background:#46617e;transition:background .3s}
+#lives .on{background:#ff657a}
+#lives [data-team=B] .on{background:#52beff}
+#lives .mine{background:var(--ink);color:white;outline-color:var(--yellow)}
+#lives .mine:before{left:28.7rem;bottom:calc(100% - .2rem)}
+#lives .mine:after{left:24.6rem;bottom:calc(100% + 1.1rem)}
+
+/* The expression stands on the ground in toy blocks. One em is 10px here too; --n is a cell of the block sheet. */
+#ground{position:absolute;right:30.8rem;bottom:8.4rem;display:flex;align-items:flex-end;font-size:1rem}
+#sum{display:flex;align-items:flex-end;gap:.8em;margin-right:.8em}
+#sum b{position:relative;isolation:isolate;display:grid;place-items:center;width:9.2em;height:12.6em;padding-top:5.4em;color:white;transform-origin:50% 100%;animation:grow .4s cubic-bezier(.3,1.5,.6,1) backwards}
+@keyframes grow{from{scale:0}}
+#sum b:before,#slot:before,#submit:before{content:'';position:absolute;z-index:-1;left:-7.2em;top:0;pointer-events:none}
+#sum b:before{width:19.2em;height:17em;background:url(assets/seesaw-blocks.webp) calc(var(--n)*-19.2em) 0/115.2em 17em}
+#sum span{font:5.2em/1 Titan;text-shadow:0 .06em #0003}
+#sum .code{display:block;width:auto;height:11.1em;padding:3.1em 2.4em 0;border-radius:1.4em;background:linear-gradient(#fff6d8 1.9em,#e9cf93 1.9em 2.2em,#fff2cc 2.2em 9.8em,#dcbc7a 9.8em);box-shadow:0 .5em .9em #4a2c2c59;color:var(--ink);white-space:pre}
+#sum .code:before{content:none}
+#sum .code span{font:700 5.2em/1.1 var(--mono);text-shadow:none}
+#sum .code .name{color:#7a3fc0}
+#sum .code .text{color:#14794f}
+#sum .code .number{color:#c8471b}
+#sum .op{--n:3;width:6.2em;height:11.1em;padding-top:3.7em}
+#sum .op span{font-size:4.6em;color:var(--ink);text-shadow:none}
+.chalk{position:absolute;right:0;top:calc(100% + 2em);width:100%;height:.8em;border-radius:.4em;background:#fffef7f2;transform-origin:0 50%;animation:chalk 7s calc(var(--gone)*-1) linear both}
+@keyframes chalk{to{scale:0 1}}
+
+#slot{position:relative;isolation:isolate;flex:none;width:16.2em;height:13.4em;margin-right:1.4em;cursor:text}
+#slot:before{width:26.2em;height:17.8em;background:url(assets/seesaw-answer.webp) 0 calc(var(--state,0)*-17.8em)/26.2em 89em}
+[data-verdict=right] #slot{--state:1;color:#1f7a45}
+[data-verdict=wrong] #slot{--state:2;color:#b3203a;animation:shake .4s}
+[data-verdict=locked] #slot{--state:3;color:#5b6b80}
+@keyframes shake{25%{translate:-.8em}50%{translate:.7em}75%{translate:-.4em}}
+#answer{position:absolute;left:4%;top:46.3%;width:92%;height:47.8%;padding:0;background:none;outline:0;font:5.2em/1 Titan;text-align:center;caret-color:var(--red)}
+#answer::placeholder{opacity:.3}
+#call{position:absolute;left:50%;bottom:calc(100% - .05em);translate:-50%;opacity:0;font-size:4em;line-height:1.5;color:white;white-space:nowrap;pointer-events:none;paint-order:stroke fill;-webkit-text-stroke:.4em var(--ink)}
+#call[data-tone=good]{color:#ffe45c}
+#call[data-tone=bad]{color:#ffd0d6}
+#ground #submit{position:relative;isolation:isolate;display:grid;place-items:center;align-self:auto;flex:none;width:13em;height:11.1em;padding:5.3em 0 0;border-radius:1.4em;outline:0;box-shadow:none;background:none;font-size:1em}
+#ground #submit:before{width:26.2em;height:17.8em;background:url(assets/seesaw-answer.webp) 0 100%/26.2em 89em}
+#ground #submit:active{transform:translateY(.5em)}
+#ground #submit:focus-visible{outline:.4em solid #ffc623}
+#submit span{font-size:2.8em;line-height:1}
+#help{position:absolute;right:26.2rem;top:calc(100% + 3.9rem);translate:50%;display:flex;align-items:center;gap:.9rem;height:3.4rem;padding:0 1.6rem;border-radius:1.7rem;background:#fffef7;font-size:1.6rem;font-weight:700;white-space:nowrap}
+#hint{max-width:48rem;overflow:hidden;text-overflow:ellipsis}
+
+#outcome{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+[data-winner=draw] #verdict .face,[data-winner=A] #verdict [data-team=A] .face,[data-winner=B] #verdict [data-team=B] .face{width:7.3rem;outline-width:.51rem;outline-offset:-.51rem}
+#verdict .who{--first:2.95rem;--step:5.1rem}
+[data-winner=draw] #verdict .who,[data-winner=A] #verdict [data-team=A],[data-winner=B] #verdict [data-team=B]{--first:3.65rem;--step:6.5rem}
+/* The marker points at the face of my own character. */
+#verdict .mine:before{left:calc(var(--first) + var(--step)*var(--seat))}
+#verdict .mine:after{left:calc(var(--first) - 4rem + var(--step)*var(--seat))}
+
+@media (max-width:860px),(max-aspect-ratio:6/5){
+  /* The edges of the picture melt into this sky and ground. */
+  main{background:linear-gradient(#69aeea,#b5dcf5 28%,#eeb9a6 58%,#e79a90)}
+  main:is([data-mode=intro],[data-mode=waiting]) h1{margin-bottom:0}
+  main[data-mode=result] h1{font-size:min(14vw,7rem)}
+  #raid{position:relative;inset:auto;order:1;flex:none;width:100vw;overflow:hidden}
+  .ticket,#verdict{order:2}
+  .world{position:relative;left:50%;translate:-50%;height:66em;font-size:min(.77vw,.55svh);background:none}
+  .world:before{content:'';position:absolute;inset:0;background:url(assets/seesaw-park.webp) 0 0/100% auto;mask:linear-gradient(transparent,#000 9em 52em,transparent) intersect,linear-gradient(90deg,transparent,#000 9em 135em,transparent)}
+  .burr :is(i,b,span,strong){scale:1.5}
+  #lives{position:static;width:auto;margin:.6rem 1.8rem 0;gap:1.2rem}
+  #lives li{flex:1 1 0;min-width:0;width:auto;height:4.8rem;padding:0 1.2rem 0 .8rem;outline-width:.25rem}
+  #lives .face{width:3rem}
+  #lives .face+.face{margin-left:-1.4rem}
+  #lives div{margin-left:.6rem;gap:.2rem}
+  #lives b,#lives em{font-size:1.25rem;line-height:1.9rem}
+  #lives i{height:.8rem}
+  #lives .mine:before{left:auto;right:1.4rem;bottom:calc(100% - .5rem);transform:none}
+  /* The longest line, 20 characters, is 106em wide with its answer. */
+  #ground{position:relative;inset:auto;justify-content:flex-end;width:106em;margin:2.4rem auto 7rem;font-size:min(1rem,calc((100vw - 2.4rem)/106))}
+  #help{left:50%;right:auto;top:calc(100% + 2.4rem);translate:-50%;height:3rem;font-size:1.4rem}
+  #hint{max-width:calc(100vw - 14rem)}
+  #verdict .who{--first:2.4rem;--step:4rem}
+}
+@media (prefers-reduced-motion:reduce){.world *,.world :before,#ground *,#ground :before{animation:none!important;transition:none!important}}

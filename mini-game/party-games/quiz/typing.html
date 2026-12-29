@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <title>터미널 타자 디펜스 · SHA PARTY</title>
+  <link rel="stylesheet" href="/quiz/quiz.css">
+  <link rel="stylesheet" href="/quiz/venue.css">
+  <link rel="stylesheet" href="/quiz/typing.css">
+  <script defer src="/quiz/typing.js"></script>
+  <script defer src="/quiz/quiz.js"></script>
+</head>
+<body>
+<main data-game="typing" data-mode="loading">
+  <div class="scene" aria-hidden="true"></div>
+  <a class="logo" href="/" aria-label="SHA PARTY"><span><i>S</i><i>H</i><i>A</i></span>PARTY</a>
+  <h1><span>터미널</span> 타자 디펜스</h1>
+  <div class="celebration" aria-hidden="true">
+    <div class="scenery"></div>
+    <i class="confetti"></i>
+  </div>
+  <section class="ticket">
+    <span class="location">키보드 스타디움</span>
+    <span class="mode">4인 개인전 <em>5분</em></span>
+    <div class="instructions">
+      <h2 id="headline">내려오는 명령어를 입력해 생명을 지켜요!</h2>
+      <p>맨 아래 노란 명령어를 입력하고 Enter를 누르세요.<br>7초마다 한 줄이 내려와요. 5줄이 쌓이거나 오타를 내면 생명 −1!</p>
+    </div>
+    <form id="login" method="post" action="/api/login">
+      <label for="token">CTFd 토큰 <small>설정에서 발급한 토큰으로 입장해요</small></label>
+      <div class="entry">
+        <input id="token" type="password" required autocomplete="off" placeholder="••••••••••••">
+        <button>입장하기</button>
+      </div>
+    </form>
+    <div class="waiting">
+      <h2 id="countdown"></h2>
+      <p id="scheduled"></p>
+      <p>경기가 시작되면 자동으로 입장해요.</p>
+    </div>
+  </section>
+  <a id="timer" href="/score" aria-label="현재 순위 보기">05:00</a>
+  <section id="arena" aria-label="타자 디펜스">
+    <div class="hud">
+      <div id="myTeam"><span class="face"></span><div>우리 팀<b id="teamName"></b></div></div>
+      <div id="lives" role="img"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="net" aria-hidden="true"><i></i><i></i></div>
+    <div id="impact" aria-hidden="true"></div>
+    <div id="drops" aria-label="입력 대기열"></div>
+    <div id="reaction" role="status"></div>
+    <form id="keyboard" autocomplete="off">
+      <div class="bolts" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="record">
+        <div>성공<b><strong id="lines">0</strong> 줄</b></div>
+        <div>입력 대기<b id="backlog">0 / 5</b></div>
+      </div>
+      <label class="terminal">$<input id="typing" aria-label="노란 키의 명령어" placeholder="노란 키의 명령어를 입력하세요" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send"></label>
+      <button id="enter" type="submit">Enter</button>
+    </form>
+  </section>
+  <a id="ribbon" class="ribbon" href="/"></a>
+  <ol id="teams" aria-label="팀별 순위와 생존 시간"></ol>
+  <p id="feedback" role="status"></p>
+</main>
+</body>
+</html>

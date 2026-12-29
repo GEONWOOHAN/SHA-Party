@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EVAL · SHA PARTY</title>
+  <link rel="stylesheet" href="/quiz/quiz.css">
+  <link rel="stylesheet" href="/quiz/raid.css">
+  <link rel="stylesheet" href="/quiz/seesaw.css">
+  <script defer src="/quiz/seesaw.js"></script>
+  <script defer src="/quiz/quiz.js"></script>
+</head>
+<body>
+<main data-game="eval" data-mode="loading">
+  <a class="logo" href="/" aria-label="SHA PARTY"><span><i>S</i><i>H</i><i>A</i></span>PARTY</a>
+  <h1>EVAL</h1>
+  <section class="ticket">
+    <span class="location">시소 공원</span>
+    <span class="mode">2 대 2 <em>5분</em></span>
+    <div class="instructions">
+      <h2 id="headline">파이썬 코드의 실행 결과를 맞혀요!</h2>
+      <p>문제마다 한 조에 한 번만 답할 수 있어요.<br>틀리거나 놓치면 생명이 줄어요. 먼저 0이 되면 바로 져요.</p>
+    </div>
+    <form id="login" method="post" action="/api/login">
+      <label for="token">CTFd 토큰 <small>설정에서 발급한 토큰으로 입장해요</small></label>
+      <div class="entry">
+        <input id="token" type="password" required autocomplete="off" placeholder="••••••••••••">
+        <button>입장하기</button>
+      </div>
+    </form>
+    <div class="waiting">
+      <h2 id="countdown"></h2>
+      <p id="scheduled"></p>
+      <p id="lineup"></p>
+    </div>
+  </section>
+  <span id="timer">05:00</span>
+  <form id="raid" inert>
+    <div class="world">
+      <div class="plank">
+        <i></i>
+        <div class="crew" data-team="A">
+          <div class="kid seat-0" data-seat="0"><i></i><b></b></div>
+          <div class="kid seat-1" data-seat="1"><i></i><b></b></div>
+          <div class="bunch"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="crew" data-team="B">
+          <div class="kid seat-3" data-seat="3"><i></i><b></b></div>
+          <div class="kid seat-2" data-seat="2"><i></i><b></b></div>
+          <div class="bunch"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <i class="foot"></i>
+      <div class="burr" data-team="A"><div><i></i><b></b></div><span>통!</span><strong>팡!</strong></div>
+      <div class="burr" data-team="B"><div><i></i><b></b></div><span>통!</span><strong>팡!</strong></div>
+      <p id="shout"></p>
+    </div>
+    <ol id="lives">
+      <li data-team="A"><span class="face seat-0" data-seat="0"></span><span class="face seat-1" data-seat="1"></span><div><b>A조</b><em></em><i></i><i></i><i></i><i></i><i></i></div></li>
+      <li data-team="B"><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span><div><b>B조</b><em></em><i></i><i></i><i></i><i></i><i></i></div></li>
+    </ol>
+    <section id="ground">
+      <p id="sum" role="img"></p>
+      <label id="slot">
+        <input id="answer" maxlength="5" placeholder="?" aria-label="계산 결과" autocomplete="off" spellcheck="false" enterkeyhint="send">
+        <b id="call" aria-hidden="true"></b>
+      </label>
+      <button id="submit"><span>제출</span></button>
+      <p id="help" role="status"><span id="hint"></span></p>
+    </section>
+  </form>
+  <a class="ribbon" href="/">EVAL</a>
+  <section id="verdict">
+    <span class="who" data-team="A"><span class="face seat-0" data-seat="0"></span><span class="face seat-1" data-seat="1"></span></span>
+    <div><h2 id="outcome"></h2><p id="detail"></p></div>
+    <span class="who" data-team="B"><span class="face seat-2" data-seat="2"></span><span class="face seat-3" data-seat="3"></span></span>
+  </section>
+  <p id="feedback" role="status"></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nonogram</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; background: #121827; color: #eaf1ff; }
+  h1 { margin-bottom: .3rem; }
+  .rules { color: #b7c7e2; padding-left: 1.4rem; line-height: 1.5; }
+  .rules li + li { margin-top: .3rem; }
+  .scroll { overflow-x: auto; padding-bottom: 1rem; }
+  table { border-collapse: separate; border-spacing: 0; margin-top: 1rem; }
+  th { font-size: .72rem; font-weight: 500; color: #bed0ee; }
+  .top { vertical-align: bottom; height: 4.8rem; min-width: 2.25rem; }
+  .top span { display: block; line-height: 1.2; }
+  .side, .corner { position: sticky; left: 0; z-index: 2; background: #121827; }
+  .side { text-align: right; white-space: nowrap; min-width: 3.6rem; box-shadow: 3px 0 5px #121827; }
+  .corner { z-index: 3; }
+  button.clue { display: block; width: 100%; min-height: 2.25rem; padding: .25rem; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .top button.clue { min-width: 2.25rem; min-height: 4.8rem; }
+  .side button.clue { padding: .25rem .5rem; text-align: right; white-space: nowrap; }
+  th[data-status="valid"] button.clue { background: #174b3c; border-color: #34b783; color: #a7f5d3; }
+  th[data-status="invalid"] button.clue { background: #4b202b; border-color: #e34f65; color: #ffb2bd; }
+  button.clue:focus-visible { outline: 3px solid #ffca66; outline-offset: -3px; }
+  td { padding: 0; border: 1px solid #50617d; }
+  button.cell { display: block; width: 2.25rem; height: 2.25rem; border: 0; background: #f1f5ff; color: #62728c; font-size: 1.15rem; cursor: pointer; }
+  button.cell[data-state="1"] { background: #58d5ce; }
+  button.cell[data-state="2"] { background: #f1f5ff; }
+  button.cell.given { box-shadow: inset 0 0 0 3px #236f72; cursor: default; }
+  button.cell:focus-visible { outline: 3px solid #ffca66; outline-offset: -3px; }
+  .controls { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; }
+  .controls button { padding: .55rem .9rem; border: 0; border-radius: .4rem; background: #58d5ce; color: #10202c; font-weight: 700; cursor: pointer; }
+  #result { min-height: 1.5em; font-weight: 700; color: #ffca66; }
+  #preview { margin-top: 1rem; border: 1px solid #50617d; image-rendering: pixelated; }
+</style>
+<h1>Nonogram</h1>
+<ul class="rules">
+  <li>퍼즐 크기: 가로 59칸 × 세로 15칸</li>
+  <li>숫자: 연속해서 채울 칸의 수. 숫자 묶음 사이에는 적어도 한 칸을 비워야 합니다.</li>
+  <li>시작 힌트: 테두리가 있는 89칸(전체 약 10%). 이 칸은 바꿀 수 없습니다.</li>
+  <li>칸 조작: 왼쪽 클릭은 채우기/취소, 오른쪽 클릭은 X 표시/취소입니다. X는 비운 칸을 뜻합니다.</li>
+  <li>행·열 숫자 조작: 왼쪽 클릭은 해당 줄의 미정 칸만 채우고, 오른쪽 클릭은 미정 칸만 X로 표시합니다.</li>
+  <li>줄 전체 취소: 미정 칸이 없으면 왼쪽 클릭으로 채운 칸을, 오른쪽 클릭으로 X 표시를 지웁니다. 시작 힌트는 유지됩니다.</li>
+  <li>행·열 판정: 모든 칸을 결정하면 숫자가 맞을 때 초록색, 틀릴 때 빨간색으로 표시됩니다.</li>
+</ul>
+<div class="scroll"><table id="puzzle" aria-label="Nonogram 퍼즐"></table></div>
+<div class="controls"><button id="check">확인</button><button id="reset">초기화</button><output id="result" aria-live="polite"></output></div>
+<div class="scroll"><canvas id="preview" hidden aria-label="완성된 픽셀 그림"></canvas></div>
+<script>
+const rows = [[4,1,1,3,2,5,1,1,1,4,1,5],[1,1,1,1,1,1,1,1,2,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1],[3,5,5,1,4,1,1,3,1,4],[1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1],[4,1,1,1,1,2,1,3,1,1,4,5,4],[],[1,1,1,4,3,1,1,5,2],[2,2,1,1,1,1,1,1,1,1,1],[1,2,1,1,1,1,1,1,1,1,1],[1,1,1,1,4,1,1,1,1,1,4,1],[1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,2,1,1,1,1,2,2,1,1],[5,3,1,1,5,1,1,3,1,1,4,2]];
+const cols = [[2,1],[1,1,1],[1,1,1],[1,1,1,1],[1,2,1],[1],[7,1],[1,1],[1],[1],[7,1,1],[7],[6,1],[1,1],[1,1],[1,1,7],[6,2],[2],[1,1],[1,1,7],[2,2],[1,1,1],[1],[1],[7,1],[1,1,1],[1,1],[1,1,7],[3,1,1],[1,2],[1,1,1],[1,1,2,1],[7],[1,5],[1,1],[1,1],[1,1,1,1],[2,2,5],[1],[2,2,7],[1,1,1],[2],[1,1,1],[1,1,1,7],[1,1,1],[1,1,1,4,1],[2,2,1,1,1],[1,1,1],[7,1,1,1],[1,1,2],[1],[1],[1,1,1],[2,2],[4,1,1,1],[1,1,1,1],[1,1,1],[1,1,1],[1,2]];
+const expected = "82bfe7338551c7506f7f2acd90ef0a99af78e7f43806b358a04bdc1b0e6d1fbc";
+const givens = [[0,1],[2,6],[3,13],[0,20],[6,24],[4,32],[0,40],[0,42],[5,48],[3,57],[14,3],[11,11],[8,15],[14,22],[9,31],[13,33],[9,43],[14,45],[10,54],[12,41],[1,0],[5,58],[13,30],[12,54],[10,16],[6,36],[4,19],[3,26],[9,37],[4,46],[8,52],[2,19],[6,54],[13,37],[2,37],[6,0],[2,0],[3,38],[4,39],[1,48],[11,48],[5,32],[8,11],[1,10],[0,15],[14,27],[11,39],[6,12],[3,10],[14,19],[8,49],[6,44],[0,24],[11,30],[12,43],[3,15],[10,45],[14,15],[6,56],[0,6],[3,48],[8,35],[1,31],[14,12],[5,46],[14,7],[14,25],[0,28],[11,28],[13,39],[6,16],[9,19],[3,8],[12,49],[0,54],[10,33],[6,42],[3,1],[2,48],[8,29],[11,43],[1,16],[4,24],[5,6],[9,16],[13,49],[0,56],[6,33],[14,10]];
+const givenSet = new Set(givens.map(([y, x]) => `${y},${x}`));
+const states = Array.from({length: rows.length}, () => Array(cols.length).fill(0));
+const cells = Array.from({length: rows.length}, () => Array(cols.length));
+const rowHeaders = [];
+const colHeaders = [];
+const table = document.getElementById("puzzle");
+const preview = document.getElementById("preview");
+
+function paintCell(y, x, state) {
+  if (givenSet.has(`${y},${x}`)) return;
+  const btn = cells[y][x];
+  states[y][x] = state;
+  btn.dataset.state = String(state);
+  btn.textContent = state === 2 ? "×" : "";
+  btn.setAttribute("aria-label", `${y + 1}행 ${x + 1}열: ${["미정", "채움", "X"][state]}`);
+}
+
+function runs(values) {
+  const result = [];
+  let length = 0;
+  for (const value of values) {
+    if (value === 1) length++;
+    else if (length) { result.push(length); length = 0; }
+  }
+  if (length) result.push(length);
+  return result;
+}
+
+function markClue(th, values, clues) {
+  if (values.includes(0)) {
+    th.dataset.status = "pending";
+    th.querySelector("button.clue").title = "아직 결정하지 않은 칸이 있습니다";
+    return;
+  }
+  const actual = runs(values);
+  const valid = actual.length === clues.length && actual.every((n, i) => n === clues[i]);
+  th.dataset.status = valid ? "valid" : "invalid";
+  th.querySelector("button.clue").title = valid ? "단서와 일치합니다" : "단서와 일치하지 않습니다";
+}
+
+function refreshClues() {
+  rows.forEach((clues, y) => markClue(rowHeaders[y], states[y], clues));
+  cols.forEach((clues, x) => markClue(colHeaders[x], states.map(row => row[x]), clues));
+}
+
+function changed() {
+  document.getElementById("result").textContent = "";
+  preview.hidden = true;
+  refreshClues();
+}
+
+function fillLine(axis, index, state) {
+  const editable = [];
+  if (axis === "row") {
+    for (let x = 0; x < cols.length; x++)
+      if (!givenSet.has(`${index},${x}`)) editable.push([index, x]);
+  } else {
+    for (let y = 0; y < rows.length; y++)
+      if (!givenSet.has(`${y},${index}`)) editable.push([y, index]);
+  }
+  const undecided = editable.filter(([y, x]) => states[y][x] === 0);
+  if (undecided.length) {
+    for (const [y, x] of undecided) paintCell(y, x, state);
+  } else {
+    for (const [y, x] of editable)
+      if (states[y][x] === state) paintCell(y, x, 0);
+  }
+  changed();
+}
+
+const header = table.insertRow();
+const corner = document.createElement("th");
+corner.className = "corner";
+header.appendChild(corner);
+cols.forEach((numbers, x) => {
+  const th = document.createElement("th");
+  th.className = "top";
+  th.scope = "col";
+  const btn = document.createElement("button");
+  btn.className = "clue";
+  btn.type = "button";
+  btn.setAttribute("aria-label", `${x + 1}열 단서 ${numbers.join(", ") || "0"}: 왼쪽 클릭 채우기, 오른쪽 클릭 X`);
+  for (const number of numbers.length ? numbers : [0]) {
+    const span = document.createElement("span");
+    span.textContent = number;
+    btn.appendChild(span);
+  }
+  btn.addEventListener("click", () => fillLine("col", x, 1));
+  btn.addEventListener("contextmenu", e => { e.preventDefault(); fillLine("col", x, 2); });
+  th.appendChild(btn);
+  header.appendChild(th);
+  colHeaders.push(th);
+});
+for (let y = 0; y < rows.length; y++) {
+  const tr = table.insertRow();
+  const th = document.createElement("th");
+  th.className = "side";
+  th.scope = "row";
+  const clue = document.createElement("button");
+  clue.className = "clue";
+  clue.type = "button";
+  clue.textContent = rows[y].join(" ") || "0";
+  clue.setAttribute("aria-label", `${y + 1}행 단서 ${rows[y].join(", ") || "0"}: 왼쪽 클릭 채우기, 오른쪽 클릭 X`);
+  clue.addEventListener("click", () => fillLine("row", y, 1));
+  clue.addEventListener("contextmenu", e => { e.preventDefault(); fillLine("row", y, 2); });
+  th.appendChild(clue);
+  tr.appendChild(th);
+  rowHeaders.push(th);
+  for (let x = 0; x < cols.length; x++) {
+    const td = tr.insertCell();
+    const btn = document.createElement("button");
+    btn.className = "cell";
+    btn.type = "button";
+    const fixed = givenSet.has(`${y},${x}`);
+    const initial = fixed ? 1 : 0;
+    states[y][x] = initial;
+    btn.dataset.state = String(initial);
+    btn.setAttribute("aria-label", `${y + 1}행 ${x + 1}열: ${["미정", "채움"][initial]}`);
+    cells[y][x] = btn;
+    if (fixed) {
+      btn.disabled = true;
+      btn.classList.add("given");
+    } else {
+      btn.addEventListener("click", () => { paintCell(y, x, states[y][x] === 1 ? 0 : 1); changed(); });
+      btn.addEventListener("contextmenu", e => { e.preventDefault(); paintCell(y, x, states[y][x] === 2 ? 0 : 2); changed(); });
+    }
+    td.appendChild(btn);
+  }
+}
+refreshClues();
+document.getElementById("reset").addEventListener("click", () => {
+  for (let y = 0; y < rows.length; y++)
+    for (let x = 0; x < cols.length; x++) paintCell(y, x, 0);
+  changed();
+});
+document.getElementById("check").addEventListener("click", async () => {
+  const bits = states.map(row => row.map(v => v === 1 ? "1" : "0").join("")).join("");
+  const bytes = new TextEncoder().encode(bits);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const hex = [...digest].map(v => v.toString(16).padStart(2, "0")).join("");
+  const result = document.getElementById("result");
+  if (hex !== expected) { result.textContent = "아직 완성되지 않았습니다."; preview.hidden = true; return; }
+  result.textContent = "완성! 5×7 픽셀 글자를 윗줄 왼쪽부터, 이어 아랫줄 왼쪽부터 읽으세요.";
+  const scale = 12;
+  preview.width = cols.length * scale;
+  preview.height = rows.length * scale;
+  const ctx = preview.getContext("2d");
+  ctx.fillStyle = "#f1f5ff";
+  ctx.fillRect(0, 0, preview.width, preview.height);
+  ctx.fillStyle = "#10202c";
+  states.forEach((row, y) => row.forEach((state, x) => {
+    if (state === 1) ctx.fillRect(x * scale, y * scale, scale, scale);
+  }));
+  preview.hidden = false;
+});
+</script>
+</html>
